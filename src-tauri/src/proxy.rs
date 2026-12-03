@@ -71,7 +71,8 @@ pub fn enable(http_port: u16, bypass_local: bool) -> Result<(), String> {
         std::fs::write(&path, text).map_err(|e| e.to_string())?;
     }
 
-    key.set_value("ProxyEnable", &1u32).map_err(|e| e.to_string())?;
+    key.set_value("ProxyEnable", &1u32)
+        .map_err(|e| e.to_string())?;
     key.set_value("ProxyServer", &format!("127.0.0.1:{}", http_port))
         .map_err(|e| e.to_string())?;
     let overrides = if bypass_local {
@@ -116,7 +117,8 @@ pub fn disable() -> Result<(), String> {
                     }
                 }
                 Err(_) => {
-                    key.set_value("ProxyEnable", &0u32).map_err(|e| e.to_string())?;
+                    key.set_value("ProxyEnable", &0u32)
+                        .map_err(|e| e.to_string())?;
                 }
             }
             Ok(())
@@ -125,7 +127,8 @@ pub fn disable() -> Result<(), String> {
         refresh();
         result?;
     } else {
-        key.set_value("ProxyEnable", &0u32).map_err(|e| e.to_string())?;
+        key.set_value("ProxyEnable", &0u32)
+            .map_err(|e| e.to_string())?;
         refresh();
     }
     Ok(())

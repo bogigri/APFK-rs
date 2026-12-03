@@ -36,7 +36,11 @@ fn safe_decode(value: &str) -> String {
 }
 
 fn clean_host(h: &str) -> String {
-    h.trim().trim_start_matches('[').trim_end_matches(']').trim().to_string()
+    h.trim()
+        .trim_start_matches('[')
+        .trim_end_matches(']')
+        .trim()
+        .to_string()
 }
 
 fn split_host_port(value: &str) -> (String, u16) {
@@ -270,7 +274,13 @@ fn value_str(v: &Value, key: &str) -> String {
 }
 
 fn parse_vmess(raw: &str) -> Result<Option<Profile>, String> {
-    let body = raw[8..].split('#').next().unwrap_or("").split('?').next().unwrap_or("");
+    let body = raw[8..]
+        .split('#')
+        .next()
+        .unwrap_or("")
+        .split('?')
+        .next()
+        .unwrap_or("");
     let decoded = match b64decode(body) {
         Ok(d) => d,
         Err(_) => return Ok(None),
@@ -394,10 +404,7 @@ fn parse_shadowsocks(raw: &str) -> Result<Option<Profile>, String> {
             decoded = safe_decode(userinfo);
         }
         let (method, password) = match decoded.find(':') {
-            Some(ci) => (
-                decoded[..ci].to_string(),
-                decoded[ci + 1..].to_string(),
-            ),
+            Some(ci) => (decoded[..ci].to_string(), decoded[ci + 1..].to_string()),
             None => (String::new(), String::new()),
         };
         let (host, port) = split_host_port(hostport);

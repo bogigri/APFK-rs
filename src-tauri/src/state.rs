@@ -259,7 +259,6 @@ impl Shared {
             }
         }
     }
-
 }
 
 pub fn save_data(data: &Data) -> Result<(), String> {
@@ -363,7 +362,11 @@ pub fn build_state(app: &AppHandle, shared: &Shared) -> Value {
 
 pub fn emit_state(app: &AppHandle, shared: &Shared) {
     let state = build_state(app, shared);
-    let label = match state.get("status").and_then(|v| v.as_str()).unwrap_or("stopped") {
+    let label = match state
+        .get("status")
+        .and_then(|v| v.as_str())
+        .unwrap_or("stopped")
+    {
         "running" => "Подключено",
         "starting" => "Подключение…",
         "stopping" => "Отключение…",

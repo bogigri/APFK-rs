@@ -25,7 +25,13 @@ fn toggle_window(app: &AppHandle) {
 
 fn create_tray(app: &AppHandle) -> tauri::Result<()> {
     let show = MenuItem::with_id(app, "show", "Открыть APFK", true, None::<&str>)?;
-    let toggle = MenuItem::with_id(app, "toggle", "Подключиться / Отключиться", true, None::<&str>)?;
+    let toggle = MenuItem::with_id(
+        app,
+        "toggle",
+        "Подключиться / Отключиться",
+        true,
+        None::<&str>,
+    )?;
     let logs = MenuItem::with_id(app, "logs", "Показать лог", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Выход", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&show, &toggle, &logs, &quit])?;
@@ -95,6 +101,13 @@ fn create_tray(app: &AppHandle) -> tauri::Result<()> {
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.show();
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
         .manage(Arc::new(Shared::new()))
         .invoke_handler(tauri::generate_handler![commands::api])
         .setup(|app| {

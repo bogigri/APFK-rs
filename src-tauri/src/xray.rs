@@ -1,6 +1,6 @@
 use crate::state::{
     self, build_state, config_file, core_dir, emit_state, log_line, now_ms, resolve_core_path,
-    runtime_dir, user_dir, Profile, Shared,
+    runtime_dir, user_dir, Profile, Settings, Shared,
 };
 use crate::uri;
 use futures_util::stream::{self, StreamExt};
@@ -17,6 +17,69 @@ use tokio::net::TcpStream;
 use wait_timeout::ChildExt;
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+pub(crate) fn port_free(port: u16) -> bool {
+    std::net::TcpListener::bind(("127.0.0.1", port)).is_ok()
+}
+
+fn find_free(start: u16, avoid: &[u16]) -> Option<u16> {
+    let end = start.saturating_add(100);
+    (start..=end).find(|port| !avoid.contains(port) && port_free(*port))
+}
+
+fn ensure_free_ports(
+    app: &AppHandle,
+    shared: &Arc<Shared>,
+    mut settings: Settings,
+) -> Result<Settings, String> {
+    let mut changed = false;
+    if !port_free(settings.socks_port) {
+        let next = find_free(settings.socks_port.saturating_add(1), &[settings.http_port])
+            .ok_or("Не найден свободный SOCKS-порт")?;
+        log_line(
+            app,
+            shared,
+            "app",
+            format!(
+                "Порт SOCKS {} занят — использую {}",
+                settings.socks_port, next
+            ),
+        );
+        settings.socks_port = next;
+        changed = true;
+    }
+    if !port_free(settings.http_port) {
+        let next = find_free(settings.http_port.saturating_add(1), &[settings.socks_port])
+            .ok_or("Не найден свободный HTTP-порт")?;
+        log_line(
+            app,
+            shared,
+            "app",
+            format!(
+                "Порт HTTP {} занят — использую {}",
+                settings.http_port, next
+            ),
+        );
+        settings.http_port = next;
+        changed = true;
+    }
+    if !port_free(state::API_PORT) {
+        return Err(format!(
+            "Порт {} занят другой программой. Закройте её или лишний xray.exe и повторите.",
+            state::API_PORT
+        ));
+    }
+    if changed {
+        {
+            let mut data = shared.data.lock().unwrap();
+            data.settings.socks_port = settings.socks_port;
+            data.settings.http_port = settings.http_port;
+            state::save_data(&data)?;
+        }
+        emit_state(app, shared);
+    }
+    Ok(settings)
+}
 
 pub fn log(app: &AppHandle, shared: &Arc<Shared>, level: &str, text: impl Into<String>) {
     log_line(app, shared, level, text);
@@ -156,6 +219,7 @@ pub async fn start(app: &AppHandle, shared: &Arc<Shared>) -> Result<Value, Strin
     };
     let core = resolve_core_path(app, &settings)
         .ok_or("Ядро Xray не найдено. Откройте «Настройки» и скачайте ядро.")?;
+    let settings = ensure_free_ports(app, shared, settings)?;
 
     {
         let mut rt = shared.rt.lock().unwrap();
@@ -181,12 +245,20 @@ pub async fn start(app: &AppHandle, shared: &Arc<Shared>) -> Result<Value, Strin
         return Err(msg);
     }
 
-    log(app, shared, "app", format!("Запуск ядра: {}", core.display()));
     log(
         app,
         shared,
         "app",
-        format!("Сервер: {} ({}:{})", profile.name, profile.host, profile.port),
+        format!("Запуск ядра: {}", core.display()),
+    );
+    log(
+        app,
+        shared,
+        "app",
+        format!(
+            "Сервер: {} ({}:{})",
+            profile.name, profile.host, profile.port
+        ),
     );
 
     let mut command = Command::new(&core);
@@ -303,7 +375,12 @@ pub async fn stop(app: &AppHandle, shared: &Arc<Shared>) -> Result<Value, String
     };
     if proxy_on {
         if let Err(err) = crate::proxy::disable() {
-            log(app, shared, "err", format!("Сброс системного прокси: {}", err));
+            log(
+                app,
+                shared,
+                "err",
+                format!("Сброс системного прокси: {}", err),
+            );
         } else {
             log(app, shared, "app", "Системный прокси выключен");
         }
@@ -388,7 +465,12 @@ async fn poll_stats(app: &AppHandle, shared: &Arc<Shared>, gen: u64) -> Option<(
     let parsed: Value = serde_json::from_slice(&output.stdout).ok()?;
     let mut up = 0u64;
     let mut down = 0u64;
-    for item in parsed.get("stat").and_then(|v| v.as_array()).into_iter().flatten() {
+    for item in parsed
+        .get("stat")
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+    {
         let name = item.get("name").and_then(|v| v.as_str()).unwrap_or("");
         if !name.starts_with("inbound>>>") {
             continue;
@@ -399,7 +481,10 @@ async fn poll_stats(app: &AppHandle, shared: &Arc<Shared>, gen: u64) -> Option<(
         }
         let value = item
             .get("value")
-            .and_then(|v| v.as_u64().or_else(|| v.as_str().and_then(|s| s.parse().ok())))
+            .and_then(|v| {
+                v.as_u64()
+                    .or_else(|| v.as_str().and_then(|s| s.parse().ok()))
+            })
             .unwrap_or(0);
         if name.contains("uplink") {
             up += value;
@@ -524,7 +609,10 @@ fn extract_zip(zip_path: &std::path::Path, out: &std::path::Path) -> Result<(), 
 }
 
 fn emit_progress(app: &AppHandle, stage: &str, percent: u32) {
-    let _ = app.emit("core:progress", json!({ "stage": stage, "percent": percent }));
+    let _ = app.emit(
+        "core:progress",
+        json!({ "stage": stage, "percent": percent }),
+    );
 }
 
 pub async fn download_core(app: &AppHandle, shared: &Arc<Shared>) -> Result<Value, String> {
@@ -554,7 +642,12 @@ pub async fn download_core(app: &AppHandle, shared: &Arc<Shared>) -> Result<Valu
         .await
         .map_err(|e| e.to_string())?
         .error_for_status()
-        .map_err(|e| format!("GitHub API: {}. Повторите позже или укажите xray.exe вручную.", e.status().map(|s| s.as_u16()).unwrap_or(0)))?
+        .map_err(|e| {
+            format!(
+                "GitHub API: {}. Повторите позже или укажите xray.exe вручную.",
+                e.status().map(|s| s.as_u16()).unwrap_or(0)
+            )
+        })?
         .json()
         .await
         .map_err(|e| e.to_string())?;
@@ -574,7 +667,11 @@ pub async fn download_core(app: &AppHandle, shared: &Arc<Shared>) -> Result<Valu
         })
         .or_else(|| {
             assets.iter().find(|a| {
-                let n = a.get("name").and_then(|v| v.as_str()).unwrap_or("").to_ascii_lowercase();
+                let n = a
+                    .get("name")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_ascii_lowercase();
                 n.contains("windows-64") && n.ends_with(".zip")
             })
         })
@@ -583,7 +680,10 @@ pub async fn download_core(app: &AppHandle, shared: &Arc<Shared>) -> Result<Valu
         .get("browser_download_url")
         .and_then(|v| v.as_str())
         .ok_or("В релизе нет ссылки на архив")?;
-    let tag = release.get("tag_name").and_then(|v| v.as_str()).unwrap_or("latest");
+    let tag = release
+        .get("tag_name")
+        .and_then(|v| v.as_str())
+        .unwrap_or("latest");
 
     emit_progress(app, "download", 0);
     let mut response = client
@@ -593,7 +693,12 @@ pub async fn download_core(app: &AppHandle, shared: &Arc<Shared>) -> Result<Valu
         .await
         .map_err(|e| e.to_string())?
         .error_for_status()
-        .map_err(|e| format!("Загрузка ядра: HTTP {}", e.status().map(|s| s.as_u16()).unwrap_or(0)))?;
+        .map_err(|e| {
+            format!(
+                "Загрузка ядра: HTTP {}",
+                e.status().map(|s| s.as_u16()).unwrap_or(0)
+            )
+        })?;
     let total = response.content_length().unwrap_or(0);
     let zip_path = user_dir().join("xray-download.zip");
     let mut file = tokio::fs::File::create(&zip_path)

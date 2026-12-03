@@ -383,8 +383,10 @@
                 <div class="btn-row">
                   <button class="btn ghost" id="openLogsBtn"><svg class="icon"><use href="#i-logs" /></svg>Лог ядра</button>
                   <button class="btn ghost" id="resetProxyBtn"><svg class="icon"><use href="#i-refresh" /></svg>Сбросить прокси</button>
+                  <button class="btn ghost" id="reportBugBtn"><svg class="icon"><use href="#i-signal" /></svg>Не работает</button>
+                  <button class="btn ghost" id="featureBtn"><svg class="icon"><use href="#i-plus" /></svg>Что улучшить</button>
                 </div>
-                <p class="hint">«Сбросить прокси» вернёт настройки прокси Windows к состоянию до подключения APFK.</p>
+                <p class="hint">«Сбросить прокси» вернёт настройки прокси Windows к состоянию до подключения APFK. «Не работает» соберёт диагностику и откроет issue на GitHub.</p>
               </div>
 
               <div class="card about-card">
@@ -480,6 +482,7 @@
         </div>
         <pre class="log-view" id="logView"></pre>
         <div class="modal-foot">
+          <button class="btn ghost" id="reportBugBtnLogs">Не работает</button>
           <button class="btn ghost" id="clearLogsBtn">Очистить</button>
           <button class="btn primary" data-close="modalLogs">Закрыть</button>
         </div>

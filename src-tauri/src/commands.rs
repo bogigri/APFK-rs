@@ -98,6 +98,153 @@ async fn fetch_subscription(url: &str) -> Result<Vec<Profile>, String> {
     Ok(parsed)
 }
 
+fn mask_user_path(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    loop {
+        if let Some(idx) = rest.find("C:\\Users\\") {
+            out.push_str(&rest[..idx]);
+            out.push_str("C:\\Users\\<user>");
+            let after = &rest[idx + 9..];
+            if let Some(slash) = after.find('\\') {
+                rest = &after[slash..];
+            } else {
+                break;
+            }
+        } else {
+            out.push_str(rest);
+            break;
+        }
+    }
+    out
+}
+
+fn sanitize_log_line(line: &str, hosts: &[String]) -> String {
+    if line.trim_start().starts_with("Сервер:") {
+        return "Сервер: <скрыт>".to_string();
+    }
+    let mut out = line.to_string();
+    for host in hosts {
+        if host.len() > 3 {
+            out = out.replace(host, "<server>");
+        }
+    }
+    mask_user_path(&out)
+}
+
+fn issue_url(title: &str, body: &str) -> String {
+    let mut query = url::form_urlencoded::Serializer::new(String::new());
+    query
+        .append_pair("title", title)
+        .append_pair("body", body)
+        .append_pair(
+            "labels",
+            if title.starts_with("Улучшение") {
+                "enhancement"
+            } else {
+                "bug"
+            },
+        );
+    format!(
+        "https://github.com/bogigri/APFK-rs/issues/new?{}",
+        query.finish()
+    )
+}
+
+fn build_support(
+    app: &AppHandle,
+    shared: &Arc<Shared>,
+    kind: &str,
+) -> Result<(String, String), String> {
+    let (settings, profile_count, sub_count, status, error, proxy_on, logs) = {
+        let data = shared.data.lock().unwrap();
+        let rt = shared.rt.lock().unwrap();
+        (
+            data.settings.clone(),
+            data.profiles.len(),
+            data.subscriptions.len(),
+            rt.status.clone(),
+            rt.error.clone(),
+            rt.proxy_on,
+            rt.logs.clone(),
+        )
+    };
+    let hosts: Vec<String> = {
+        let data = shared.data.lock().unwrap();
+        data.profiles.iter().map(|p| p.host.clone()).collect()
+    };
+    let core = resolve_core_path(app, &settings)
+        .map(|p| mask_user_path(&p.to_string_lossy()))
+        .unwrap_or_else(|| "не найдено".to_string());
+    let arch = std::env::var("PROCESSOR_ARCHITECTURE").unwrap_or_else(|_| "x64".into());
+    let mut log_text = String::new();
+    for line in logs.iter().rev().take(200).rev() {
+        log_text.push_str(&sanitize_log_line(&line.text, &hosts));
+        log_text.push('\n');
+    }
+    log_text = log_text.trim_end().to_string();
+
+    let intro = if kind == "feature" {
+        "### Что улучшить\n\n<!-- Опишите идею и зачем она нужна. -->"
+    } else {
+        "### Что случилось\n\n<!-- Опишите: что нажимали, что ожидали и что произошло. -->"
+    };
+    let header = format!(
+        "{}\n\n### Диагностика\n- Версия: {}\n- ОС: {} ({})\n- Статус: {}\n- Ошибка: {}\n- Системный прокси: {}\n- Ядро Xray: {}\n- Порты: SOCKS {} ({}), HTTP {} ({}), API {} ({})\n- Профилей: {}, подписок: {}\n",
+        intro,
+        state::version(),
+        std::env::consts::OS,
+        arch,
+        status,
+        if error.is_empty() { "нет" } else { error.as_str() },
+        if proxy_on { "включён" } else { "выключен" },
+        core,
+        settings.socks_port,
+        if xray::port_free(settings.socks_port) { "свободен" } else { "занят" },
+        settings.http_port,
+        if xray::port_free(settings.http_port) { "свободен" } else { "занят" },
+        state::API_PORT,
+        if xray::port_free(state::API_PORT) { "свободен" } else { "занят" },
+        profile_count,
+        sub_count
+    );
+    let report = if kind == "feature" || log_text.is_empty() {
+        header.clone()
+    } else {
+        format!("{header}\n### Лог\n```\n{log_text}\n```\n")
+    };
+
+    let title = if kind == "feature" {
+        format!("Улучшение: APFK {}", state::version())
+    } else {
+        format!("Не работает: APFK {}", state::version())
+    };
+
+    let lines: Vec<&str> = if kind == "feature" {
+        Vec::new()
+    } else {
+        log_text.lines().collect()
+    };
+    let mut keep = lines.len();
+    loop {
+        let selected = if keep == 0 {
+            String::new()
+        } else {
+            lines[lines.len() - keep..].join("\n")
+        };
+        let body = if kind == "feature" || selected.is_empty() {
+            header.clone()
+        } else {
+            format!("{header}\n### Лог (последние {keep} строк)\n```\n{selected}\n```\n")
+        };
+        let encoded = issue_url(&title, &body);
+        if encoded.len() <= 7500 || keep == 0 {
+            return Ok((encoded, report));
+        }
+        keep = keep.saturating_sub(10);
+    }
+}
+
 #[tauri::command]
 pub async fn api(
     app: AppHandle,
@@ -276,7 +423,8 @@ pub async fn api(
             let parsed = fetch_subscription(&sub.url).await?;
             let total = parsed.len() as u32;
             let mut data = shared.data.lock().unwrap();
-            data.profiles.retain(|p| p.sub_id.as_deref() != Some(id.as_str()));
+            data.profiles
+                .retain(|p| p.sub_id.as_deref() != Some(id.as_str()));
             let added = add_parsed(&mut data, parsed, &id);
             if !previous_link.is_empty() {
                 let found_id = data
@@ -316,7 +464,8 @@ pub async fn api(
                         .any(|p| &p.id == a && p.sub_id.as_deref() == Some(id.as_str()))
                 })
                 .unwrap_or(false);
-            data.profiles.retain(|p| p.sub_id.as_deref() != Some(id.as_str()));
+            data.profiles
+                .retain(|p| p.sub_id.as_deref() != Some(id.as_str()));
             if active_removed {
                 data.active_id = data.profiles.first().map(|p| p.id.clone());
             }
@@ -600,6 +749,13 @@ pub async fn api(
             }
             xray::start(&app, &shared).await?;
             Ok(json!(true))
+        }
+
+        "support:report" => {
+            let kind = arg(&payload, "kind");
+            let kind = if kind == "feature" { "feature" } else { "bug" };
+            let (url, report) = build_support(&app, &shared, kind)?;
+            Ok(json!({ "url": url, "report": report }))
         }
 
         other => Err(format!("Неизвестный канал: {}", other)),

@@ -1239,6 +1239,26 @@ async function openLogs() {
   }
 }
 
+async function sendReport(kind) {
+  try {
+    const res = await call('support:report', { kind });
+    try {
+      await call('clipboard:write', res.report);
+    } catch {
+      /* clipboard is optional */
+    }
+    await call('app:open-external', res.url);
+    toast(
+      kind === 'feature'
+        ? 'Откроется GitHub. Опишите идею и нажмите Submit.'
+        : 'Диагностика скопирована. Проверьте issue на GitHub и нажмите Submit.',
+      'ok'
+    );
+  } catch (err) {
+    toast(err.message, 'err');
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Navigation
 // ---------------------------------------------------------------------------
@@ -1369,6 +1389,9 @@ function bindUI() {
 
   $('#openLogsBtn').addEventListener('click', openLogs);
   $('#openLogsBtnHome').addEventListener('click', openLogs);
+  $('#reportBugBtn').addEventListener('click', () => sendReport('bug'));
+  $('#reportBugBtnLogs').addEventListener('click', () => sendReport('bug'));
+  $('#featureBtn').addEventListener('click', () => sendReport('feature'));
   $('#copyLogsBtn').addEventListener('click', async () => {
     try {
       const text = Array.from($('#logView').children)
