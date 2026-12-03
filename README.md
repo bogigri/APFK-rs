@@ -2,7 +2,7 @@
 
 Rust-версия [APFK](https://github.com/bogigri/APFK): клиент-оболочка для прокси- и VPN-серверов на базе [Xray-core](https://github.com/XTLS/Xray-core). Интерфейс перенесён из Electron-версии, вся логика переписана на Rust с Tauri 2.
 
-> Версия 1.1.2 · Windows 10/11 x64 · Tauri 2 + Rust
+[![Release](https://img.shields.io/github/v/release/bogigri/APFK-rs?style=flat&label=release&color=brightgreen)](https://github.com/bogigri/APFK-rs/releases) [![Downloads](https://img.shields.io/github/downloads/bogigri/APFK-rs/total?style=flat&label=downloads&color=brightgreen)](https://github.com/bogigri/APFK-rs/releases) [![Stars](https://img.shields.io/github/stars/bogigri/APFK-rs?style=flat&label=Stars&logo=github)](https://github.com/bogigri/APFK-rs/stargazers) [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=flat&logo=windows&logoColor=white)](#) [![Rust](https://img.shields.io/badge/Rust-2021-000000?style=flat&logo=rust&logoColor=white)](#) [![License](https://img.shields.io/badge/license-MIT-green?style=flat)](#лицензия)
 
 ## Отличия от Electron-версии
 
