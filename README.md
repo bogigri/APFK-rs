@@ -27,6 +27,18 @@ Rust-версия [APFK](https://github.com/bogigri/APFK): клиент-обол
 - Кнопки «Не работает» и «Что улучшить»: диагностика и issue на GitHub.
 - Восемь тем, шесть акцентов, сезонные анимации.
 
+## Скриншоты
+
+<img src="docs/screenshots/home.png" alt="Главный экран APFK" width="820">
+
+| Серверы | Настройки |
+| --- | --- |
+| ![Серверы](docs/screenshots/servers.png) | ![Настройки](docs/screenshots/settings.png) |
+
+| Оформление | Зимняя тема |
+| --- | --- |
+| ![Темы](docs/screenshots/themes.png) | ![Зимняя тема](docs/screenshots/winter-home.png) |
+
 ## Установка
 
 1. Скачайте `APFK_1.1.2_x64-setup.exe` из [Releases](https://github.com/bogigri/APFK-rs/releases) и запустите.
