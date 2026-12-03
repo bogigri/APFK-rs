@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src ipc: http://ipc.localhost"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>APFK</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-accent="violet" data-theme="classic">
+    <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+      <symbol id="i-home" viewBox="0 0 24 24">
+        <path d="M3.5 10.7 12 3.5l8.5 7.2" />
+        <path d="M5.5 9.5v10h13v-10" />
+        <path d="M9.5 19.5v-5.7h5v5.7" />
+      </symbol>
+      <symbol id="i-server" viewBox="0 0 24 24">
+        <rect x="3.5" y="4" width="17" height="7" rx="2" />
+        <rect x="3.5" y="13" width="17" height="7" rx="2" />
+        <path d="M7 7.5h.01M7 16.5h.01" />
+      </symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24">
+        <path d="m12 3.5 8.5 4.7L12 13 3.5 8.2 12 3.5Z" />
+        <path d="m4 12.4 8 4.4 8-4.4" />
+        <path d="m4 16.6 8 4.4 8-4.4" />
+      </symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.2" />
+        <path
+          d="M19.3 14.9a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.88 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.88.34H9.1a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.88v.08a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1.02Z"
+        />
+      </symbol>
+      <symbol id="i-power" viewBox="0 0 24 24">
+        <path d="M12 3.5v8" />
+        <path d="M17.2 6.3a8.4 8.4 0 1 1-10.4 0" />
+      </symbol>
+      <symbol id="i-signal" viewBox="0 0 24 24">
+        <path d="M4.5 19.5v-3" />
+        <path d="M9.5 19.5v-7" />
+        <path d="M14.5 19.5v-11" />
+        <path d="M19.5 19.5v-15" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4.5 7h15" />
+        <path d="M9.5 7V4.8h5V7" />
+        <path d="m6.5 7 .7 12.2h9.6L17.5 7" />
+        <path d="M10.2 11v4.5M13.8 11v4.5" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M20 11a8 8 0 1 0-2.6 6.2" />
+        <path d="M20 4v7h-7" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+      </symbol>
+      <symbol id="i-square" viewBox="0 0 24 24">
+        <rect x="5.5" y="5.5" width="13" height="13" rx="1.6" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="m9 5 7 7-7 7" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="8.5" y="8.5" width="11" height="11" rx="2" />
+        <path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3.5v11" />
+        <path d="m7.5 10 4.5 4.5L16.5 10" />
+        <path d="M4.5 19.5h15" />
+      </symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24">
+        <path d="M3.5 6.5h6l2 2.5h9v10h-17v-12.5Z" />
+      </symbol>
+      <symbol id="i-logs" viewBox="0 0 24 24">
+        <path d="M4.5 5.5h15M4.5 10h15M4.5 14.5h9M4.5 19h6" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.5 4.5L19 6.5" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <path d="M12 3.5 21 20H3L12 3.5Z" />
+        <path d="M12 9.5v4.5M12 17.2h.01" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="m16 16 4 4" />
+      </symbol>
+      <symbol id="i-up" viewBox="0 0 24 24">
+        <path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" />
+      </symbol>
+      <symbol id="i-down" viewBox="0 0 24 24">
+        <path d="M12 5v14M17.5 13.5 12 19l-5.5-5.5" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3.5c2.6 1.8 5.3 2.6 7.5 2.8v5.2c0 4.3-3 7.6-7.5 9-4.5-1.4-7.5-4.7-7.5-9V6.3c2.2-.2 4.9-1 7.5-2.8Z" />
+        <path d="m8.7 11.8 2.2 2.2 4.4-4.6" />
+      </symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M3.5 12h17" />
+        <path d="M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5S14.4 18.2 12 20.5c-2.4-2.3-3.6-5.1-3.6-8.5S9.6 5.8 12 3.5Z" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7v5.4l3.4 2" />
+      </symbol>
+    </svg>
+
+    <canvas id="fx" aria-hidden="true"></canvas>
+
+    <div class="app">
+      <header class="titlebar">
+        <div class="brand">
+          <img src="assets/logo.png" alt="" />
+          <div class="brand-text">
+            <b>APFK</b>
+            <span>Xray client</span>
+          </div>
+        </div>
+        <div class="titlebar-drag" data-tauri-drag-region>
+          <span class="titlebar-status" id="titlebarStatus">Отключено</span>
+        </div>
+        <div class="window-controls">
+          <button id="winMin" title="Свернуть"><svg class="icon"><use href="#i-minus" /></svg></button>
+          <button id="winMax" title="Развернуть"><svg class="icon"><use href="#i-square" /></svg></button>
+          <button id="winClose" class="close" title="Закрыть"><svg class="icon"><use href="#i-x" /></svg></button>
+        </div>
+      </header>
+
+      <div class="shell">
+        <aside class="rail">
+          <nav class="rail-nav">
+            <button class="rail-btn active" data-view="home">
+              <svg class="icon"><use href="#i-home" /></svg>
+              <span>Главная</span>
+            </button>
+            <button class="rail-btn" data-view="profiles">
+              <svg class="icon"><use href="#i-server" /></svg>
+              <span>Серверы</span>
+            </button>
+            <button class="rail-btn" data-view="subs">
+              <svg class="icon"><use href="#i-layers" /></svg>
+              <span>Подписки</span>
+            </button>
+            <button class="rail-btn" data-view="settings">
+              <svg class="icon"><use href="#i-settings" /></svg>
+              <span>Настройки</span>
+            </button>
+          </nav>
+          <div class="rail-foot">
+            <div class="core-pill" id="railCore"><i></i><span>Ядро</span></div>
+            <div class="rail-version" id="railVersion">v1.0.0</div>
+          </div>
+        </aside>
+
+        <main class="main">
+          <section class="view active" id="view-home">
+            <div class="home-grid">
+              <div class="connect-card">
+                <div class="connect-glow"></div>
+                <div class="status-pill" id="statusPill"><i></i><span id="statusText">Отключено</span></div>
+
+                <div class="hero">
+                  <div class="avatar avatar-lg" id="heroAvatar">AP</div>
+                  <h1 id="heroName">Сервер не выбран</h1>
+                  <p id="heroMeta">Добавьте сервер или импортируйте подписку</p>
+                  <button class="btn ghost small hero-add" id="heroAddBtn" type="button">
+                    <svg class="icon"><use href="#i-plus" /></svg>Добавить сервер
+                  </button>
+                </div>
+
+                <div class="power-wrap">
+                  <div class="power-orbit"></div>
+                  <button class="power" id="powerBtn" aria-label="Подключиться" title="Подключиться">
+                    <svg class="icon"><use href="#i-power" /></svg>
+                  </button>
+                </div>
+
+                <div class="timer" id="timer">00:00:00</div>
+
+                <div class="traffic-row">
+                  <div class="traffic"><svg class="icon up"><use href="#i-up" /></svg><span id="trafficUp">0 Б</span></div>
+                  <div class="traffic-sep"></div>
+                  <div class="traffic"><svg class="icon down"><use href="#i-down" /></svg><span id="trafficDown">0 Б</span></div>
+                </div>
+
+                <div class="chips">
+                  <span class="chip active"><svg class="icon"><use href="#i-shield" /></svg>Системный прокси</span>
+                  <span class="chip muted" title="TUN-режим появится в следующих версиях">TUN <em>скоро</em></span>
+                </div>
+              </div>
+
+              <div class="side-stack">
+                <div class="card session-card">
+                  <div class="card-head">
+                    <h3>Сессия</h3>
+                    <button class="btn-icon" id="probeBtn" title="Проверить задержку через прокси">
+                      <svg class="icon"><use href="#i-signal" /></svg>
+                    </button>
+                  </div>
+                  <div class="kv"><span>Задержка</span><b id="sessionPing">—</b></div>
+                  <div class="kv"><span>Ядро Xray</span><b id="sessionCore">—</b></div>
+                  <div class="kv"><span>Локальный прокси</span><b class="mono" id="sessionProxy">—</b></div>
+                  <div class="kv"><span>Режим</span><b id="sessionMode">—</b></div>
+                  <button class="btn ghost wide" id="openLogsBtnHome">
+                    <svg class="icon"><use href="#i-logs" /></svg>Открыть лог
+                  </button>
+                </div>
+
+                <div class="card recent-card">
+                  <div class="card-head">
+                    <h3>Серверы</h3>
+                    <button class="link-btn" data-goto="profiles">Все<svg class="icon"><use href="#i-chevron" /></svg></button>
+                  </div>
+                  <div class="recent-list" id="recentList"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="view-profiles">
+            <div class="view-head">
+              <div>
+                <h2>Серверы</h2>
+                <p id="profilesSubtitle">0 профилей</p>
+              </div>
+              <div class="head-actions">
+                <button class="btn ghost" id="pingAllBtn"><svg class="icon"><use href="#i-signal" /></svg>Пинг</button>
+                <button class="btn primary" id="addProfileBtn"><svg class="icon"><use href="#i-plus" /></svg>Добавить</button>
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <div class="search">
+                <svg class="icon"><use href="#i-search" /></svg>
+                <input id="profileSearch" placeholder="Поиск по имени или хосту" autocomplete="off" />
+              </div>
+              <div class="toolbar-hint" id="activeHint">Активный сервер: —</div>
+            </div>
+
+            <div class="list" id="profilesList"></div>
+          </section>
+
+          <section class="view" id="view-subs">
+            <div class="view-head">
+              <div>
+                <h2>Подписки</h2>
+                <p id="subsSubtitle">0 подписок</p>
+              </div>
+              <button class="btn primary" id="addSubBtn"><svg class="icon"><use href="#i-plus" /></svg>Добавить подписку</button>
+            </div>
+            <div class="subs-grid" id="subsList"></div>
+            <div class="note">
+              <svg class="icon"><use href="#i-globe" /></svg>
+              <span>Поддерживаются подписки с base64-содержимым и обычным списком ссылок: vless, vmess, trojan, ss, socks, http.</span>
+            </div>
+          </section>
+
+          <section class="view" id="view-settings">
+            <div class="view-head">
+              <div>
+                <h2>Настройки</h2>
+                <p>Параметры подключения, портов и ядра</p>
+              </div>
+            </div>
+
+            <div class="settings-grid">
+              <div class="card">
+                <div class="card-head"><h3>Подключение</h3></div>
+                <label class="setting">
+                  <div><b>Системный прокси</b><span>Включать прокси Windows при подключении</span></div>
+                  <span class="switch"><input type="checkbox" data-setting="systemProxy" /><span class="track"></span></span>
+                </label>
+                <label class="setting">
+                  <div><b>Обход локальной сети</b><span>Локальные адреса идут напрямую</span></div>
+                  <span class="switch"><input type="checkbox" data-setting="bypassLocal" /><span class="track"></span></span>
+                </label>
+                <label class="setting">
+                  <div><b>Автоподключение</b><span>Подключаться при запуске APFK</span></div>
+                  <span class="switch"><input type="checkbox" data-setting="autoConnect" /><span class="track"></span></span>
+                </label>
+                <label class="setting">
+                  <div><b>Запуск с Windows</b><span>Добавить приложение в автозагрузку</span></div>
+                  <span class="switch"><input type="checkbox" data-setting="launchAtLogin" /><span class="track"></span></span>
+                </label>
+                <label class="setting">
+                  <div><b>Сворачивать в трей</b><span>Окно скрывается, сессия остаётся</span></div>
+                  <span class="switch"><input type="checkbox" data-setting="closeToTray" /><span class="track"></span></span>
+                </label>
+              </div>
+
+              <div class="card">
+                <div class="card-head"><h3>Локальные порты</h3></div>
+                <div class="ports">
+                  <label class="field"><span>SOCKS5</span><input id="socksPort" type="number" min="1" max="65535" /></label>
+                  <label class="field"><span>HTTP</span><input id="httpPort" type="number" min="1" max="65535" /></label>
+                </div>
+                <button class="btn ghost" id="savePortsBtn">Сохранить порты</button>
+                <p class="hint">Ядро слушает 127.0.0.1. Новые порты применяются после переподключения.</p>
+              </div>
+
+              <div class="card core-card">
+                <div class="card-head"><h3>Ядро Xray</h3></div>
+                <div class="core-row">
+                  <span class="core-dot" id="coreDot"></span>
+                  <div class="core-info">
+                    <b id="coreState">Не найдено</b>
+                    <span class="mono small" id="corePath">—</span>
+                  </div>
+                </div>
+                <div class="progress hidden" id="coreProgress">
+                  <div class="bar"><i id="coreBar"></i></div>
+                  <span id="coreProgressText">0%</span>
+                </div>
+                <div class="btn-row">
+                  <button class="btn primary" id="downloadCoreBtn"><svg class="icon"><use href="#i-download" /></svg>Скачать ядро</button>
+                  <button class="btn ghost" id="locateCoreBtn"><svg class="icon"><use href="#i-folder" /></svg>Указать путь</button>
+                </div>
+                <p class="hint">Загружается последний релиз XTLS/Xray-core с GitHub. Можно указать свой xray.exe.</p>
+              </div>
+
+              <div class="card appearance-card">
+                <div class="card-head">
+                  <h3>Оформление</h3>
+                  <span class="theme-current" id="themeCurrent">Ночь</span>
+                </div>
+                <p class="hint accent-hint">Тема сезона или праздника</p>
+                <div class="theme-grid" id="themeGrid">
+                  <button type="button" class="theme-btn active" data-theme="classic" title="Базовый тёмный интерфейс">
+                    <span class="theme-dot classic"></span><span>Ночь</span>
+                  </button>
+                  <button type="button" class="theme-btn" data-theme="autumn" title="Тёплая осенняя палитра и падающие листья">
+                    <span class="theme-dot autumn"></span><span>Осень</span>
+                  </button>
+                  <button type="button" class="theme-btn" data-theme="winter" title="Ледяная палитра и снег">
+                    <span class="theme-dot winter"></span><span>Зима</span>
+                  </button>
+                  <button type="button" class="theme-btn" data-theme="newyear" title="Зелёно-золотая палитра, снег и искры">
+                    <span class="theme-dot newyear"></span><span>Новый год</span>
+                  </button>
+                  <button type="button" class="theme-btn" data-theme="halloween" title="Тыквенные огни, летучие мыши и фиолетовая мгла">
+                    <span class="theme-dot halloween"></span><span>Хэллоуин</span>
+                  </button>
+                  <button type="button" class="theme-btn" data-theme="spring" title="Свежая зелень, розовые лепестки">
+                    <span class="theme-dot spring"></span><span>Весна</span>
+                  </button>
+                  <button type="button" class="theme-btn" data-theme="summer" title="Тёплый вечер и светлячки">
+                    <span class="theme-dot summer"></span><span>Лето</span>
+                  </button>
+                  <button type="button" class="theme-btn" data-theme="valentine" title="Розовые сердца">
+                    <span class="theme-dot valentine"></span><span>14 февраля</span>
+                  </button>
+                </div>
+                <label class="setting theme-fx">
+                  <div><b>Анимация фона</b><span>Снег, листья, частицы</span></div>
+                  <span class="switch"><input type="checkbox" data-setting="themeFx" /><span class="track"></span></span>
+                </label>
+                <div class="appearance-sub">
+                  <span>Акцент</span>
+                  <div class="accent-row" id="accentRow">
+                    <button class="accent-btn violet active" data-accent="violet" title="Фиолетовый"></button>
+                    <button class="accent-btn cyan" data-accent="cyan" title="Голубой"></button>
+                    <button class="accent-btn green" data-accent="green" title="Зелёный"></button>
+                    <button class="accent-btn orange" data-accent="orange" title="Оранжевый"></button>
+                    <button class="accent-btn pink" data-accent="pink" title="Розовый"></button>
+                    <button class="accent-btn gold" data-accent="gold" title="Золотой"></button>
+                  </div>
+                </div>
+                <p class="hint">Тема задаёт настроение и анимацию, акцент можно выбрать отдельно.</p>
+              </div>
+
+              <div class="card">
+                <div class="card-head"><h3>Диагностика</h3></div>
+                <div class="btn-row">
+                  <button class="btn ghost" id="openLogsBtn"><svg class="icon"><use href="#i-logs" /></svg>Лог ядра</button>
+                  <button class="btn ghost" id="resetProxyBtn"><svg class="icon"><use href="#i-refresh" /></svg>Сбросить прокси</button>
+                </div>
+                <p class="hint">«Сбросить прокси» вернёт настройки прокси Windows к состоянию до подключения APFK.</p>
+              </div>
+
+              <div class="card about-card">
+                <div class="about-brand">
+                  <img src="assets/logo.png" alt="" />
+                  <div>
+                    <b>APFK</b>
+                    <span>Xray client · версия <span id="appVersion">1.0.0</span></span>
+                  </div>
+                </div>
+                <p>Оболочка для ядра Xray: профили, подписки, системный прокси и статистика сессии.</p>
+                <button class="link-btn" id="githubBtn">XTLS/Xray-core<svg class="icon"><use href="#i-chevron" /></svg></button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="modal-layer hidden" id="modalProfile">
+      <div class="modal-backdrop" data-close="modalProfile"></div>
+      <div class="modal">
+        <div class="modal-head">
+          <h3>Добавить сервер</h3>
+          <button class="btn-icon" data-close="modalProfile"><svg class="icon"><use href="#i-x" /></svg></button>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-ptab="link">Ссылка</button>
+          <button class="tab" data-ptab="bulk">Список ссылок</button>
+        </div>
+        <div class="modal-body">
+          <div data-ppane="link">
+            <label class="field">
+              <span>VLESS / VMess / Trojan / Shadowsocks</span>
+              <textarea id="linkInput" rows="4" spellcheck="false" placeholder="vless://uuid@server:443?type=tcp&amp;security=tls#Мой сервер"></textarea>
+            </label>
+            <div class="row-between">
+              <button class="link-btn" id="pasteLinkBtn"><svg class="icon"><use href="#i-copy" /></svg>Вставить из буфера</button>
+              <span class="hint" id="linkHint"></span>
+            </div>
+            <label class="field">
+              <span>Название (необязательно)</span>
+              <input id="linkName" placeholder="Например, Амстердам" autocomplete="off" />
+            </label>
+          </div>
+          <div data-ppane="bulk" class="hidden">
+            <label class="field">
+              <span>Ссылки, по одной в строке</span>
+              <textarea id="bulkInput" rows="7" spellcheck="false" placeholder="vless://...&#10;trojan://..."></textarea>
+            </label>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn ghost" data-close="modalProfile">Отмена</button>
+          <button class="btn primary" id="profileSubmit">Добавить</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-layer hidden" id="modalSub">
+      <div class="modal-backdrop" data-close="modalSub"></div>
+      <div class="modal">
+        <div class="modal-head">
+          <h3>Добавить подписку</h3>
+          <button class="btn-icon" data-close="modalSub"><svg class="icon"><use href="#i-x" /></svg></button>
+        </div>
+        <div class="modal-body">
+          <label class="field">
+            <span>Ссылка на подписку</span>
+            <input id="subUrl" placeholder="https://example.com/sub?token=..." spellcheck="false" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Название (необязательно)</span>
+            <input id="subName" placeholder="Например, Basic" autocomplete="off" />
+          </label>
+        </div>
+        <div class="modal-foot">
+          <button class="btn ghost" data-close="modalSub">Отмена</button>
+          <button class="btn primary" id="subSubmit">Загрузить</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-layer hidden" id="modalLogs">
+      <div class="modal-backdrop" data-close="modalLogs"></div>
+      <div class="modal modal-wide">
+        <div class="modal-head">
+          <h3>Лог ядра</h3>
+          <div class="head-actions">
+            <button class="btn ghost small" id="copyLogsBtn"><svg class="icon"><use href="#i-copy" /></svg>Копировать</button>
+            <button class="btn-icon" data-close="modalLogs"><svg class="icon"><use href="#i-x" /></svg></button>
+          </div>
+        </div>
+        <pre class="log-view" id="logView"></pre>
+        <div class="modal-foot">
+          <button class="btn ghost" id="clearLogsBtn">Очистить</button>
+          <button class="btn primary" data-close="modalLogs">Закрыть</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-layer hidden" id="modalConfirm">
+      <div class="modal-backdrop" data-close="modalConfirm"></div>
+      <div class="modal modal-small">
+        <div class="modal-head">
+          <h3 id="confirmTitle">Подтверждение</h3>
+          <button class="btn-icon" data-close="modalConfirm"><svg class="icon"><use href="#i-x" /></svg></button>
+        </div>
+        <div class="modal-body">
+          <p class="confirm-text" id="confirmText"></p>
+        </div>
+        <div class="modal-foot">
+          <button class="btn ghost" id="confirmCancel">Отмена</button>
+          <button class="btn danger" id="confirmOk">Удалить</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toasts" id="toasts"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

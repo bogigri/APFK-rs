@@ -1,0 +1,76 @@
+# APFK-rs
+
+Rust-версия [APFK](https://github.com/bogigri/APFK): клиент-оболочка для прокси- и VPN-серверов на базе [Xray-core](https://github.com/XTLS/Xray-core). Интерфейс перенесён из Electron-версии, вся логика переписана на Rust с Tauri 2.
+
+> Версия 1.1.0 · Windows 10/11 x64 · Tauri 2 + Rust
+
+## Отличия от Electron-версии
+
+- Нет Node.js и Electron: один exe, рендер через WebView2.
+- Работа с Xray, подписками, системным прокси и статистикой — на Rust.
+- Каталог данных тот же: `%APPDATA%\APFK`. Файл `apfk.json` совместим со старой версией.
+- Профили VLESS, VMess, Trojan, Shadowsocks, SOCKS5, HTTP и подписки сохраняются как раньше.
+- Системный прокси Windows настраивается напрямую через реестр, без PowerShell-скрипта.
+
+## Возможности
+
+- Профили VLESS, VMess, Trojan, Shadowsocks, SOCKS5, HTTP.
+- Импорт одиночных ссылок и подписок (plain-список или base64).
+- Reality / TLS, WebSocket, gRPC, HTTP/2, HTTPUpgrade, XHTTP, mKCP, QUIC.
+- Генерация конфигурации Xray и запуск ядра дочерним процессом.
+- Системный прокси Windows (WinINET) с резервным сохранением прежних настроек.
+- Задержка серверов по TCP и проверка через активный SOCKS5-туннель.
+- Статистика трафика через Stats API Xray.
+- Скачивание ядра Xray из приложения или выбор своего `xray.exe`.
+- Трей, автозапуск, автоподключение, сворачивание в трей.
+- Восемь тем, шесть акцентов, сезонные анимации.
+
+## Сборка
+
+Нужны [Rust](https://rustup.rs/) (stable MSVC), Visual Studio Build Tools с компонентом C++ и WebView2 Runtime (в Windows 11 уже есть).
+
+```bat
+cargo build --release --manifest-path src-tauri\Cargo.toml
+```
+
+Готовый файл: `src-tauri\target\release\APFK.exe`. Интерфейс встроен в exe, рядом ничего не нужно. Ядро Xray скачивается в настройках.
+
+Запуск в режиме разработки:
+
+```bat
+cargo run --manifest-path src-tauri\Cargo.toml
+```
+
+## Где хранятся данные
+
+| Что | Путь |
+| --- | --- |
+| Профили, подписки, настройки | `%APPDATA%\APFK\apfk.json` |
+| Ядро Xray | `%APPDATA%\APFK\core\xray.exe` |
+| Рабочий конфиг ядра | `%APPDATA%\APFK\runtime\config.json` |
+| Резервная копия прокси Windows | `%LOCALAPPDATA%\APFK\proxy-backup.json` |
+
+## Структура проекта
+
+```
+src-tauri/src/main.rs      точка входа
+src-tauri/src/lib.rs       окно, трей, жизненный цикл
+src-tauri/src/commands.rs  IPC-команды для интерфейса
+src-tauri/src/state.rs     настройки, профили, состояние
+src-tauri/src/uri.rs       разбор ссылок и сборка конфига Xray
+src-tauri/src/xray.rs      запуск ядра, статистика, пинг, загрузка ядра
+src-tauri/src/proxy.rs     системный прокси Windows
+ui/                        HTML, CSS и JS интерфейса
+```
+
+## Ограничения
+
+- **Нет TUN-режима.** Туннелируются приложения, соблюдающие системный прокси Windows.
+- Нет плагинов Shadowsocks (`obfs-local`, `v2ray-plugin`).
+- Нет Clash/YAML-подписок и провайдерских API.
+- Только Windows x64.
+- Exe не подписан: SmartScreen может показать предупреждение.
+
+## Лицензия
+
+MIT. Xray-core распространяется отдельно под Mozilla Public License 2.0.
