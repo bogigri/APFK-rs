@@ -2,7 +2,7 @@
 
 Rust-версия [APFK](https://github.com/bogigri/APFK): клиент-оболочка для прокси- и VPN-серверов на базе [Xray-core](https://github.com/XTLS/Xray-core). Интерфейс перенесён из Electron-версии, вся логика переписана на Rust с Tauri 2.
 
-> Версия 1.1.0 · Windows 10/11 x64 · Tauri 2 + Rust
+> Версия 1.1.1 · Windows 10/11 x64 · Tauri 2 + Rust
 
 ## Отличия от Electron-версии
 
@@ -25,6 +25,15 @@ Rust-версия [APFK](https://github.com/bogigri/APFK): клиент-обол
 - Трей, автозапуск, автоподключение, сворачивание в трей.
 - Восемь тем, шесть акцентов, сезонные анимации.
 
+## Установка
+
+1. Скачайте `APFK_1.1.1_x64-setup.exe` из [Releases](https://github.com/bogigri/APFK-rs/releases) и запустите.
+2. Установщик поставит приложение в профиль пользователя и при необходимости скачает WebView2 Runtime.
+3. При первом запуске APFK сам скачает ядро Xray в `%APPDATA%\APFK\core`.
+4. Добавьте ссылку или подписку своего VPN-провайдера в разделе «Серверы» и нажмите кнопку питания.
+
+Ключ провайдера в установщик не входит: без подписки или ссылки `vless://`, `vmess://`, `trojan://`, `ss://` туннель не поднимется. Установщик и exe не подписаны, SmartScreen может показать предупреждение.
+
 ## Сборка
 
 Нужны [Rust](https://rustup.rs/) (stable MSVC), Visual Studio Build Tools с компонентом C++ и WebView2 Runtime (в Windows 11 уже есть).
@@ -33,7 +42,16 @@ Rust-версия [APFK](https://github.com/bogigri/APFK): клиент-обол
 cargo build --release --manifest-path src-tauri\Cargo.toml
 ```
 
-Готовый файл: `src-tauri\target\release\APFK.exe`. Интерфейс встроен в exe, рядом ничего не нужно. Ядро Xray скачивается в настройках.
+Готовый файл: `src-tauri\target\release\APFK.exe`. Интерфейс встроен в exe, рядом ничего не нужно. Ядро Xray скачивается автоматически при первом запуске.
+
+Установщик:
+
+```bat
+npm install
+npm run installer
+```
+
+Результат: `src-tauri\target\release\bundle\nsis\APFK_1.1.1_x64-setup.exe`.
 
 Запуск в режиме разработки:
 

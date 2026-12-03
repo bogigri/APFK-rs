@@ -528,6 +528,17 @@ fn emit_progress(app: &AppHandle, stage: &str, percent: u32) {
 }
 
 pub async fn download_core(app: &AppHandle, shared: &Arc<Shared>) -> Result<Value, String> {
+    if shared.downloading.swap(true, Ordering::SeqCst) {
+        return Err("Загрузка ядра уже идёт".into());
+    }
+    struct DownloadGuard<'a>(&'a std::sync::atomic::AtomicBool);
+    impl Drop for DownloadGuard<'_> {
+        fn drop(&mut self) {
+            self.0.store(false, Ordering::SeqCst);
+        }
+    }
+    let _download_guard = DownloadGuard(&shared.downloading);
+
     std::fs::create_dir_all(core_dir()).map_err(|e| e.to_string())?;
     emit_progress(app, "meta", 0);
 

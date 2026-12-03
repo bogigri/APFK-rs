@@ -1,6 +1,6 @@
 [package]
 name = "apfk-rs"
-version = "1.1.0"
+version = "1.1.1"
 description = "APFK - lightweight proxy/VPN client shell for the Xray core"
 authors = ["bogigri"]
 license = "MIT"

@@ -232,6 +232,7 @@ pub struct Shared {
     pub rt: Mutex<Runtime>,
     pub quitting: AtomicBool,
     pub stats_gen: AtomicU64,
+    pub downloading: AtomicBool,
 }
 
 impl Shared {
@@ -241,6 +242,7 @@ impl Shared {
             rt: Mutex::new(Runtime::new()),
             quitting: AtomicBool::new(false),
             stats_gen: AtomicU64::new(0),
+            downloading: AtomicBool::new(false),
         }
     }
 

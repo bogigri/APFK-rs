@@ -1,0 +1,14 @@
+{
+  "name": "apfk-rs",
+  "private": true,
+  "version": "1.1.1",
+  "description": "APFK - Rust/Tauri Xray VPN client",
+  "scripts": {
+    "tauri": "tauri",
+    "build": "tauri build",
+    "installer": "tauri build --bundles nsis"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

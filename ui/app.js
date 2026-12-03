@@ -1474,6 +1474,7 @@ function bindEvents() {
     } else if (p.stage === 'done') {
       bar.style.width = '100%';
       text.textContent = 'готово';
+      toast('Ядро Xray установлено', 'ok');
     } else {
       bar.style.width = `${p.percent || 0}%`;
       text.textContent = `${p.percent || 0}%`;

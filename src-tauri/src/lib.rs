@@ -144,9 +144,60 @@ pub fn run() {
                 });
             }
 
+            let needs_core = {
+                let data = shared.data.lock().unwrap();
+                state::resolve_core_path(&handle, &data.settings).is_none()
+            };
+
+            if needs_core && !cfg!(debug_assertions) {
+                let handle = handle.clone();
+                let shared = shared.clone();
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(Duration::from_millis(1200)).await;
+                    let still_missing = {
+                        let data = shared.data.lock().unwrap();
+                        state::resolve_core_path(&handle, &data.settings).is_none()
+                    };
+                    if !still_missing {
+                        return;
+                    }
+                    state::log_line(
+                        &handle,
+                        &shared,
+                        "app",
+                        "Ядро Xray не найдено — скачиваю автоматически",
+                    );
+                    match xray::download_core(&handle, &shared).await {
+                        Ok(_) => {
+                            state::log_line(
+                                &handle,
+                                &shared,
+                                "app",
+                                "Ядро Xray установлено автоматически",
+                            );
+                            let auto_connect = {
+                                let data = shared.data.lock().unwrap();
+                                data.settings.auto_connect && data.active_id.is_some()
+                            };
+                            if auto_connect {
+                                if let Err(err) = xray::start(&handle, &shared).await {
+                                    state::log_line(&handle, &shared, "err", err);
+                                }
+                            }
+                        }
+                        Err(err) => state::log_line(
+                            &handle,
+                            &shared,
+                            "err",
+                            format!("Автозагрузка ядра: {}", err),
+                        ),
+                    }
+                });
+            }
+
             let auto_connect = {
                 let data = shared.data.lock().unwrap();
-                data.settings.auto_connect && data.active_id.is_some()
+                data.settings.auto_connect && data.active_id.is_some() && !needs_core
             };
             if auto_connect {
                 let handle = handle.clone();
